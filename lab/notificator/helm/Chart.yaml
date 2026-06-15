@@ -1,0 +1,22 @@
+apiVersion: v2
+name: notificator
+description: Notificator platform
+type: application
+version: 0.1.0
+appVersion: "1.0"
+
+dependencies:
+  - name: kafka
+    version: 31.5.0
+    repository: https://charts.bitnami.com/bitnami
+    alias: notificator-kafka
+
+  - name: postgresql
+    version: 16.7.4
+    repository: https://charts.bitnami.com/bitnami
+    alias: notification-postgres
+
+  - name: postgresql
+    version: 16.7.4
+    repository: https://charts.bitnami.com/bitnami
+    alias: auth-postgres

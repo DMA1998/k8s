@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.kafkaUi.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.kafkaUi.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.kafkaUi.name }}
+    spec:
+      containers:
+        - name: {{ .Values.kafkaUi.name }}
+          image: "{{ .Values.kafkaUi.image.repository }}:{{ .Values.kafkaUi.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.kafkaUi.server.port }}
+          env:
+            - name: KAFKA_CLUSTERS_0_NAME
+              value: notificator-cluster
+            - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+              value: {{ .Values.kafka.bootstrapServers | quote }}
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: /kafka-ui

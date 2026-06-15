@@ -1,0 +1,119 @@
+global:
+  security:
+    allowInsecureImages: true
+#---------------------------------------------------------------------------------------------------
+notification-postgres:
+  image:
+    registry: docker.io/bitnamilegacy
+    repository: postgresql
+    tag: 17.5.0-debian-12-r3
+
+  auth:
+    postgresPassword: postgres
+    username: app
+    password: postgres
+    database: kafka_lab
+
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+#---------------------------------------------------------------------------------------------------
+notificator-kafka:
+  image:
+    registry: docker.io/bitnamilegacy
+    repository: kafka
+    tag: 4.0.0-debian-12-r10
+
+  listeners:
+    client:
+      protocol: PLAINTEXT
+
+  kraft:
+    enabled: true
+
+  controller:
+    replicaCount: 1
+
+  broker:
+    replicaCount: 1
+
+  persistence:
+    enabled: true
+    size: 1Gi
+
+  provisioning:
+    enabled: false
+    topics:
+      - name: order-events
+        partitions: 3
+        replicationFactor: 1
+#---------------------------------------------------------------------------------------------------
+auth-postgres:
+  auth:
+    username: auth_user
+    password: auth_password
+    database: auth_db
+
+  primary:
+      persistence:
+        enabled: false
+
+  fullnameOverride: auth-postgres
+
+#---------------------------------------------------------------------------------------------------
+kafka:
+  bootstrapServers: notificator-notificator-kafka:9092
+
+#Notification service---------------------------------------------------------------------------------------------------
+notificationService:
+  name: notification-service
+
+  server:
+    port: 8082
+
+  image:
+    repository: notification-service
+    tag: 0.0.1
+
+  database:
+    host: notificator-notification-postgres
+    port: 5432
+    name: kafka_lab
+    username: app
+    password: postgres
+
+  kafka:
+    consumer:
+      groupId: notification-service
+      autoOffsetReset: earliest
+      listenerConcurrency: 3
+    producer: enabled
+#Order service----------------------------------------------------------------------------------------------------------
+orderService:
+  name: order-service
+
+  server:
+    port: 8081
+
+  image:
+    repository: order-service
+    tag: 0.0.1
+
+  kafka:
+    producer:
+      defaultTopic: order-events
+      acks: all
+      enableIdempotence: true
+      retries: 3
+      deliveryTimeoutMs: 5000
+      requestTimeoutMs: 3000
+      retryBackoffMs: 1000
+# Kafka UI---------------------------------------------------------------------------------------------------
+kafkaUi:
+  name: kafka-ui
+  server:
+    port: 8080
+  image:
+    repository: provectuslabs/kafka-ui
+    tag: latest

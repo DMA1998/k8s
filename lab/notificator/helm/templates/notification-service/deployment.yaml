@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.notificationService.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: {{ .Values.notificationService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.notificationService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.notificationService.name }}
+          image: {{ .Values.notificationService.image.repository }}:{{ .Values.notificationService.image.tag }}
+          imagePullPolicy: Never
+          ports:
+            - containerPort: {{ .Values.notificationService.server.port }}
+          env:
+            - name: SERVER_PORT
+              value: {{ .Values.notificationService.server.port | quote }}
+
+            - name: DATASOURCE_URL
+              value: {{ printf "jdbc:postgresql://%s:%v/%s" .Values.notificationService.database.host .Values.notificationService.database.port .Values.notificationService.database.name | quote }}
+            - name: DATASOURCE_NAME
+              value: {{ .Values.notificationService.database.username | quote }}
+            - name: DATASOURCE_PASSWORD
+              value: {{ .Values.notificationService.database.password | quote }}
+
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.kafka.bootstrapServers | quote}}
+            - name: KAFKA_CONSUMER_GROUP_ID
+              value: {{ .Values.notificationService.kafka.consumer.groupId | quote}}
+            - name: KAFKA_AUTO_OFFSET_RESET
+              value: {{ .Values.notificationService.kafka.consumer.autoOffsetReset | quote}}
+            - name: KAFKA_LISTENER_CONCURRENCY
+              value: {{ .Values.notificationService.kafka.consumer.listenerConcurrency | quote}}

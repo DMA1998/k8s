@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.orderService.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: {{ .Values.orderService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.orderService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.orderService.name }}
+          image: {{ .Values.orderService.image.repository }}:{{ .Values.orderService.image.tag }}
+          imagePullPolicy: Never
+          ports:
+            - containerPort: {{ .Values.orderService.server.port }}
+          env:
+            - name: SERVER_PORT
+              value: {{ .Values.orderService.server.port | quote }}
+
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: {{ .Values.kafka.bootstrapServers | quote }}
+            - name: KAFKA_DEFAULT_TOPIC
+              value: {{ .Values.orderService.kafka.producer.defaultTopic | quote }}
+            - name: KAFKA_ACKS
+              value: {{ .Values.orderService.kafka.producer.acks | quote }}
+            - name: KAFKA_ENABLE_IDEMPOTENCE
+              value: {{ .Values.orderService.kafka.producer.enableIdempotence | quote }}
+            - name: KAFKA_RETRIES
+              value: {{ .Values.orderService.kafka.producer.retries | quote }}
+            - name: KAFKA_DELIVERY_TIMEOUT_MS
+              value: {{ .Values.orderService.kafka.producer.deliveryTimeoutMs | quote }}
+            - name: KAFKA_REQUEST_TIMEOUT_MS
+              value: {{ .Values.orderService.kafka.producer.requestTimeoutMs | quote }}
+            - name: KAFKA_RETRY_BACKOFF_MS
+              value: {{ .Values.orderService.kafka.producer.retryBackoffMs | quote }}

@@ -1,0 +1,12 @@
+dependencies:
+- name: kafka
+  repository: https://charts.bitnami.com/bitnami
+  version: 31.5.0
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 16.7.4
+- name: postgresql
+  repository: https://charts.bitnami.com/bitnami
+  version: 16.7.4
+digest: sha256:5cc004f6b9017c2ab4b93e386bd85ef5616858738f57a1068a90b228bd4ce563
+generated: "2026-06-09T12:02:30.1826992+03:00"
